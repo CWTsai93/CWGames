@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CW Games</title>
-<meta name="description" content="CW 做的小遊戲收藏，手機打開就能玩，不用安裝。">
+<meta name="description" content="CW 做的小遊戲和小工具，手機打開就能用，不用安裝。">
 <meta name="theme-color" content="#1B2926">
 <meta property="og:type" content="website">
-<meta property="og:title" content="CW Games｜自己做的小遊戲">
-<meta property="og:description" content="手機打開就能玩，不用下載、不用註冊。">
+<meta property="og:title" content="CW Games｜自己做的小遊戲和小工具">
+<meta property="og:description" content="手機打開就能用，不用下載、不用註冊。">
 <meta property="og:image" content="https://cwtsai93.github.io/CWGames/fangkuai/icon-512.png">
 <meta property="og:url" content="https://cwtsai93.github.io/CWGames/">
 <link rel="icon" href="./fangkuai/favicon-32.png" sizes="32x32">
@@ -69,6 +69,8 @@
   }
   .lede{margin:0;font-size:15px;line-height:1.85;color:var(--muted);max-width:34em}
 
+  .shelf{display:flex;flex-direction:column;gap:14px}
+  .shelf>h2{margin:0;font-family:var(--serif);font-weight:700;font-size:20px;letter-spacing:.08em;color:var(--brass)}
   .games{display:flex;flex-direction:column;gap:16px;list-style:none;margin:0;padding:0}
   .game{
     display:grid;
@@ -128,10 +130,12 @@
 
   <header>
     <span class="kicker">CW Games</span>
-    <h1>自己做的小遊戲</h1>
-    <p class="lede">手機打開就能玩，不用下載、不用註冊、不用帳號。點進去就開始。</p>
+    <h1>自己做的小東西</h1>
+    <p class="lede">手機打開就能用，不用下載、不用註冊、不用帳號。點進去就開始。</p>
   </header>
 
+  <section class="shelf">
+  <h2>小遊戲</h2>
   <!-- 要新增遊戲時，複製下面整個 <li class="game-item"> 區塊，改路徑、名稱與說明即可 -->
   <ul class="games">
     <li class="game-item">
@@ -146,18 +150,37 @@
       </a>
     </li>
   </ul>
+  </section>
+
+  <section class="shelf">
+  <h2>小工具</h2>
+  <!-- 要新增工具時，一樣複製整個 <li class="game-item"> 區塊 -->
+  <ul class="games">
+    <li class="game-item">
+      <a class="game" href="./heka/">
+        <img src="./heka/icon-192.png" alt="賀卡時光圖示" width="72" height="72">
+        <div class="meta">
+          <span class="name">賀卡時光</span>
+          <span class="desc">自己做賀年圖、早安圖、生日賀圖。照片可以美白，也能選用去背，而且不會上傳。</span>
+          <span class="tags"><span class="tag">繁體中文</span><span class="tag">大按鈕</span><span class="tag">可離線</span></span>
+        </div>
+        <span class="go">開始做 ▸</span>
+      </a>
+    </li>
+  </ul>
+  </section>
 
   <section class="tips">
     <h2>小提醒</h2>
     <dl>
       <dt>想放到手機桌面？</dt>
-      <dd>iPhone 用 Safari 打開，按下方分享鈕選「加入主畫面」；Android 用 Chrome 打開，按右上角三個點選「加到主畫面」。之後點桌面圖示就能全螢幕玩。</dd>
-      <dt>沒網路可以玩嗎？</dt>
-      <dd>加到主畫面後，方塊時光第一次載入完就存在手機裡，之後沒網路也玩得動。</dd>
+      <dd>iPhone 用 Safari 打開，按下方分享鈕選「加入主畫面」；Android 用 Chrome 打開，按右上角三個點選「加到主畫面」。之後點桌面圖示就能全螢幕使用。</dd>
+      <dt>沒網路可以用嗎？</dt>
+      <dd>加到主畫面後，第一次載入完就存在手機裡，之後沒網路也能用。賀卡時光的「去背」是選用功能，要另外下載約 60MB 才能用，不下載也能用其他功能。</dd>
     </dl>
   </section>
 
-  <footer>Made by CW · 想玩就直接點，玩壞不了</footer>
+  <footer>Made by CW · 想用就直接點，用不壞</footer>
 
 </div>
 </body>
