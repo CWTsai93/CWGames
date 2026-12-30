@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com">
+<title>賀卡時光</title>
+<meta name="description" content="手機打開就能做賀年圖、早安圖、生日賀圖。照片可以去背、美白，全部在手機裡完成。">
+<meta name="theme-color" content="#8E1712">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="賀卡時光">
+<meta name="application-name" content="賀卡時光">
+<meta property="og:type" content="website">
+<meta property="og:title" content="賀卡時光｜自己做賀年圖">
+<meta property="og:description" content="選一句賀詞、放上照片，就能傳給親友。不用下載、不用註冊。">
+<meta property="og:image" content="https://cwtsai93.github.io/CWGames/heka/og.jpg">
+<meta property="og:url" content="https://cwtsai93.github.io/CWGames/heka/">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>賀卡時光</h1>
+    <button id="reset" class="ghost">重新做一張</button>
+  </header>
+
+  <p id="inapp" hidden>在這個 App 裡面可能沒辦法存圖。<a id="outside" href="#">改用瀏覽器開啟</a></p>
+
+  <main id="stage"><canvas id="view" width="900" height="900" aria-label="賀卡預覽，可以用手指拖曳文字和照片"></canvas>
+    <div id="busy" role="status" hidden><div class="spin"></div><b id="busyText"></b><span id="busySub"></span></div>
+  </main>
+
+  <nav role="tablist" aria-label="編輯步驟">
+    <button role="tab" id="tab-greet" aria-controls="p-greet" aria-selected="true">賀詞</button>
+    <button role="tab" id="tab-bg" aria-controls="p-bg" aria-selected="false">背景</button>
+    <button role="tab" id="tab-photo" aria-controls="p-photo" aria-selected="false">照片</button>
+    <button role="tab" id="tab-cut" aria-controls="p-cut" aria-selected="false">去背</button>
+    <button role="tab" id="tab-text" aria-controls="p-text" aria-selected="false">改文字</button>
+  </nav>
+
+  <div id="panels">
+    <section role="tabpanel" id="p-greet" aria-labelledby="tab-greet">
+      <p class="tip" id="demoTip">這是範例，選一句賀詞就開始。想放這家人，到「照片」加上。</p>
+      <h2>過年</h2><div class="chips" id="g-year"></div>
+      <h2>平常</h2><div class="chips" id="g-day"></div>
+      <button id="clearT" class="wide">不要文字</button>
+    </section>
+
+    <section role="tabpanel" id="p-bg" aria-labelledby="tab-bg" hidden>
+      <p class="tip" id="bgLock" hidden>現在用整張照片當底。想換背景，要用「去背」功能。</p>
+      <div class="thumbs" id="bgs"></div>
+      <h2>圖片形狀</h2><div class="chips" id="ratios"></div>
+    </section>
+
+    <section role="tabpanel" id="p-photo" aria-labelledby="tab-photo" hidden>
+      <label class="wide main" id="pickL"><input type="file" id="pick" accept="image/*"><span id="pickT">選一張照片</span></label>
+      <button id="useToon" class="wide">沒有照片？用卡通全家福</button>
+      <div id="photoTools" hidden>
+        <div id="beauty">
+        <h2>美白和亮度</h2>
+        <button id="auto" class="wide">自動調漂亮</button>
+        <label class="slide">美白<input type="range" id="a-white" min="0" max="100"></label>
+        <label class="slide">柔膚<input type="range" id="a-smooth" min="0" max="100"></label>
+        <label class="slide">亮度<input type="range" id="a-bright" min="-60" max="60"></label>
+        </div>
+        <button id="drop" class="wide">拿掉照片</button>
+      </div>
+      <p class="cap">照片只在這支手機裡處理，不會上傳。</p>
+    </section>
+
+    <section role="tabpanel" id="p-cut" aria-labelledby="tab-cut" hidden>
+      <div class="opt" id="cutGet">
+        <h2>去背是選用功能</h2>
+        <p>把人物剪下來，換成賀卡背景。<b>要先下載約 60MB 到這支手機。</b>不下載，其他功能一樣能用。</p>
+        <div id="getAsk"><button id="get" class="wide">我要用，下載去背功能</button>
+        <p class="cap">建議先連 Wi-Fi，以免用到行動網路流量。</p></div>
+        <div id="getRun" hidden><progress id="getBar" max="100" value="0" aria-label="下載進度"></progress><p class="cap"><span id="getPct"></span>。下載時可以先做別的，不要關掉網頁。</p>
+        <button id="getStop" class="wide">取消下載</button></div>
+      </div>
+      <div id="cutUse" hidden>
+        <p class="tip" id="cutNeed">去背功能已經下載好了。先選一張有人物的照片。</p>
+        <button id="cutPick" class="wide main">選一張照片</button>
+        <button id="cut" class="wide main">去背，換成賀卡背景</button>
+        <button id="uncut" class="wide" hidden>恢復原本的照片</button>
+        <label class="slide" id="scaleL" hidden>人物大小<input type="range" id="ps" min="15" max="220"></label>
+        <button id="getDel" class="wide small">移除去背功能，空出約 60MB</button>
+      </div>
+      <p class="cap">去背在這支手機裡進行，照片不會上傳。</p>
+    </section>
+
+    <section role="tabpanel" id="p-text" aria-labelledby="tab-text" hidden>
+      <label class="field">大字<textarea id="t0" rows="1" maxlength="60" placeholder="例如：新年快樂"></textarea></label>
+      <label class="field">小字<textarea id="t1" rows="2" maxlength="120" placeholder="例如：平安健康　萬事如意"></textarea></label>
+      <label class="field">署名<input id="t2" maxlength="30" placeholder="例如：阿明全家 敬賀"></label>
+      <h2>顏色</h2><div class="chips" id="styles"></div>
+      <h2>字型</h2><div class="chips" id="fonts"></div>
+      <h2>大小</h2>
+      <label class="slide">大字<input type="range" id="z0" min="5" max="32" step="0.5"></label>
+      <label class="slide">小字<input type="range" id="z1" min="2.5" max="16" step="0.25"></label>
+      <button id="place" class="wide">文字排回原位</button>
+    </section>
+  </div>
+
+  <footer><button id="done" class="wide main">做好了，存圖或傳出去</button></footer>
+</div>
+
+<dialog id="out" aria-labelledby="outT">
+  <h2 id="outT">賀卡做好了</h2>
+  <img id="outImg" alt="做好的賀卡">
+  <button id="share" class="wide main">傳給親友</button>
+  <button id="down" class="wide">存到手機</button>
+  <p class="cap">也可以長按上面的圖片，選「儲存圖片」。</p>
+  <button id="close" class="wide ghost2">回去再改</button>
+</dialog>
+<div id="msg" role="alert"></div>
+<noscript>這個網頁需要開啟 JavaScript 才能使用。</noscript>
+<script src="./app.js"></script>
+</body>
+</html>
