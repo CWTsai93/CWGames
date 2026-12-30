@@ -49,11 +49,13 @@ function adjust(src,A){if(!Object.values(A).some(v=>v))return src;
    const f=(v,a,b2,e)=>Math.max(0,Math.min(1,(v-a)/e,(b2-v)/e));M[i]=f(cb,80,130,8)*f(cr,133,176,7)*f(Y,45,256,20)}
   boxBlur(M,w,h,Math.max(2,Math.round(Math.max(w,h)/420)))}
  if(A.smooth){const r=Math.max(2,Math.round(Math.max(w,h)/300));B=[0,1,2].map(k=>{const a=new Float32Array(N);for(let i=0;i<N;i++)a[i]=d[i*4+k];boxBlur(a,w,h,r);return boxBlur(a,w,h,r)})}
- const br=A.bright*1.1,co=1+A.contrast/100*1.2,sa=1+A.sat/100,wa=A.warm*.6,wh=A.white/100,sm=A.smooth/100*.85;
+ const LG=new Float32Array(256),ga=Math.pow(2,-A.bright/(A.bright>0?60:95));for(let i=0;i<256;i++)LG[i]=255*Math.pow(i/255,ga); /* 亮度用曲線調整：黑的保持黑，不會整張變灰 */
+ const co=1+A.contrast/100*1.2,sa=1+A.sat/100,wa=A.warm*.6,wh=A.white/100,sm=A.smooth/100*.85;
  for(let i=0,p=0;i<N;i++,p+=4){let r=d[p],g=d[p+1],b=d[p+2];
   if(B&&M[i]>.02){const df=Math.abs(r-B[0][i])+Math.abs(g-B[1][i])+Math.abs(b-B[2][i]),k=sm*M[i]*Math.max(0,1-df/66);r+=(B[0][i]-r)*k;g+=(B[1][i]-g)*k;b+=(B[2][i]-b)*k}
   if(wh){const k=wh*M[i],Y=.299*r+.587*g+.114*b,up=k*62*(Y/255)*(1-Y/255)*2.4;r+=up;g+=up*1.04;b+=up*1.12;const Z=.299*r+.587*g+.114*b,q=1-k*.16;r=Z+(r-Z)*q;g=Z+(g-Z)*q;b=Z+(b-Z)*q}
-  r=(r-128)*co+128+br+wa;g=(g-128)*co+128+br;b=(b-128)*co+128+br-wa;const Y=.299*r+.587*g+.114*b;d[p]=Y+(r-Y)*sa;d[p+1]=Y+(g-Y)*sa;d[p+2]=Y+(b-Y)*sa}
+  if(A.bright){const c=v=>LG[v<0?0:v>255?255:v|0],Y=.299*r+.587*g+.114*b,k=c(Y)/Math.max(Y,6);r=(c(r)+r*k)/2;g=(c(g)+g*k)/2;b=(c(b)+b*k)/2}
+  r=(r-128)*co+128+wa;g=(g-128)*co+128;b=(b-128)*co+128-wa;const Y=.299*r+.587*g+.114*b;d[p]=Y+(r-Y)*sa;d[p+1]=Y+(g-Y)*sa;d[p+2]=Y+(b-Y)*sa}
  x.putImageData(I,0,0);return c}
 function autoAdj(src){const k=Math.min(1,300/Math.max(src.width,src.height)),c=mk(src.width*k,src.height*k),x=c.getContext('2d');x.drawImage(src,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height).data,L=[];
  for(let p=0;p<d.length;p+=4)if(d[p+3]>128)L.push(.299*d[p]+.587*d[p+1]+.114*d[p+2]);if(!L.length)return zero();L.sort((a,b)=>a-b);const q=f=>L[Math.floor((L.length-1)*f)],m=q(.5),sp=q(.97)-q(.03),cl=(v,a,b)=>Math.round(Math.max(a,Math.min(b,v)));
